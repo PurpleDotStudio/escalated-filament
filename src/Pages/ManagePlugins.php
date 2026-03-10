@@ -75,7 +75,7 @@ class ManagePlugins extends Page implements HasForms, HasTable
                 ->label(__('escalated-filament::filament.pages.manage_plugins.upload_plugin'))
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('primary')
-                ->form([
+                ->schema([
                     Forms\Components\FileUpload::make('plugin_file')
                         ->label(__('escalated-filament::filament.pages.manage_plugins.plugin_zip_file'))
                         ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])

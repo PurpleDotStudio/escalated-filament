@@ -2,7 +2,7 @@
 
 namespace Escalated\Filament\Widgets;
 
-use Escalated\Filament\Resources\TicketResource;
+use Escalated\Filament\Resources\TicketResource\TicketResource;
 use Escalated\Laravel\Enums\TicketPriority;
 use Escalated\Laravel\Enums\TicketStatus;
 use Escalated\Laravel\Models\Ticket;

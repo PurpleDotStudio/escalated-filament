@@ -1,6 +1,6 @@
 <?php
 
-use Escalated\Filament\Resources\TicketResource;
+use Escalated\Filament\Resources\TicketResource\TicketResource;
 use Escalated\Filament\Resources\TicketResource\Pages\CreateTicket;
 use Escalated\Filament\Resources\TicketResource\Pages\ListTickets;
 use Escalated\Filament\Resources\TicketResource\Pages\ViewTicket;
