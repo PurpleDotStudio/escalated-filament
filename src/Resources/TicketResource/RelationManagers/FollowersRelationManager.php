@@ -3,17 +3,20 @@
 namespace Escalated\Filament\Resources\TicketResource\RelationManagers;
 
 use Escalated\Laravel\Escalated;
+use Filament\Actions\Action;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Schema;
 use Filament\Tables;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class FollowersRelationManager extends RelationManager
 {
     protected static string $relationship = 'followers';
 
-    public static function getIcon(): ?string
+    public static function getIcon(Model $ownerRecord, string $pageClass): ?string
     {
         return 'heroicon-o-bell';
     }
@@ -23,7 +26,7 @@ class FollowersRelationManager extends RelationManager
         return __('escalated-filament::filament.resources.followers.title');
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $form): Schema
     {
         return $form
             ->schema([
@@ -36,23 +39,23 @@ class FollowersRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->label(__('escalated-filament::filament.resources.followers.column_name'))
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('email')
+                TextColumn::make('email')
                     ->label(__('escalated-filament::filament.resources.followers.column_email'))
                     ->searchable(),
 
-                Tables\Columns\TextColumn::make('pivot.created_at')
+                TextColumn::make('pivot.created_at')
                     ->label(__('escalated-filament::filament.resources.followers.column_following_since'))
                     ->dateTime(),
             ])
             ->headerActions([
-                Tables\Actions\Action::make('addFollower')
+                Action::make('addFollower')
                     ->label(__('escalated-filament::filament.resources.followers.action_add_follower'))
                     ->icon('heroicon-o-user-plus')
-                    ->form([
+                    ->schema([
                         Forms\Components\Select::make('user_id')
                             ->label(__('escalated-filament::filament.resources.followers.field_user'))
                             ->options(fn () => app(Escalated::userModel())::pluck('name', 'id'))
@@ -63,8 +66,8 @@ class FollowersRelationManager extends RelationManager
                         $this->getOwnerRecord()->follow($data['user_id']);
                     }),
             ])
-            ->actions([
-                Tables\Actions\Action::make('remove')
+            ->recordActions([
+                Action::make('remove')
                     ->label(__('escalated-filament::filament.resources.followers.action_remove'))
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')

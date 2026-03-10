@@ -4,16 +4,34 @@ namespace Escalated\Filament\Resources;
 
 use Escalated\Filament\EscalatedFilamentPlugin;
 use Escalated\Filament\Resources\MacroResource\Pages;
+use Escalated\Filament\Resources\MacroResource\Pages\CreateMacro;
+use Escalated\Filament\Resources\MacroResource\Pages\EditMacro;
+use Escalated\Filament\Resources\MacroResource\Pages\ListMacros;
 use Escalated\Laravel\Enums\TicketPriority;
 use Escalated\Laravel\Enums\TicketStatus;
 use Escalated\Laravel\Escalated;
 use Escalated\Laravel\Models\Department;
 use Escalated\Laravel\Models\Macro;
 use Escalated\Laravel\Models\Tag;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use Filament\Tables;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class MacroResource extends Resource
@@ -32,11 +50,11 @@ class MacroResource extends Resource
         return app(EscalatedFilamentPlugin::class)->getNavigationGroup();
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $form): Schema
     {
         return $form
             ->schema([
-                Forms\Components\Section::make(__('escalated-filament::filament.resources.macro.section_macro_details'))
+                Section::make(__('escalated-filament::filament.resources.macro.section_macro_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()
@@ -57,7 +75,7 @@ class MacroResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make(__('escalated-filament::filament.resources.macro.section_actions'))
+                Section::make(__('escalated-filament::filament.resources.macro.section_actions'))
                     ->description(__('escalated-filament::filament.resources.macro.actions_description'))
                     ->schema([
                         Forms\Components\Repeater::make('actions')
@@ -75,9 +93,9 @@ class MacroResource extends Resource
                                     ->required()
                                     ->live(),
 
-                                Forms\Components\Select::make('value')
+                                Select::make('value')
                                     ->label(__('escalated-filament::filament.resources.macro.field_value'))
-                                    ->options(fn (Forms\Get $get) => match ($get('type')) {
+                                    ->options(fn (Get $get) => match ($get('type')) {
                                         'status' => collect(TicketStatus::cases())->mapWithKeys(
                                             fn (TicketStatus $s) => [$s->value => $s->label()]
                                         )->all(),
@@ -88,20 +106,20 @@ class MacroResource extends Resource
                                         'department' => Department::pluck('name', 'id')->all(),
                                         default => [],
                                     })
-                                    ->visible(fn (Forms\Get $get) => in_array($get('type'), ['status', 'priority', 'assign', 'department']))
-                                    ->required(fn (Forms\Get $get) => in_array($get('type'), ['status', 'priority', 'assign', 'department'])),
+                                    ->visible(fn (Get $get) => in_array($get('type'), ['status', 'priority', 'assign', 'department']))
+                                    ->required(fn (Get $get) => in_array($get('type'), ['status', 'priority', 'assign', 'department'])),
 
                                 Forms\Components\Select::make('value')
                                     ->label(__('escalated-filament::filament.resources.macro.field_tags'))
                                     ->options(Tag::pluck('name', 'id'))
                                     ->multiple()
-                                    ->visible(fn (Forms\Get $get) => $get('type') === 'tags')
-                                    ->required(fn (Forms\Get $get) => $get('type') === 'tags'),
+                                    ->visible(fn (Get $get) => $get('type') === 'tags')
+                                    ->required(fn (Get $get) => $get('type') === 'tags'),
 
                                 Forms\Components\RichEditor::make('value')
                                     ->label(__('escalated-filament::filament.resources.macro.field_message'))
-                                    ->visible(fn (Forms\Get $get) => in_array($get('type'), ['reply', 'note']))
-                                    ->required(fn (Forms\Get $get) => in_array($get('type'), ['reply', 'note'])),
+                                    ->visible(fn (Get $get) => in_array($get('type'), ['reply', 'note']))
+                                    ->required(fn (Get $get) => in_array($get('type'), ['reply', 'note'])),
                             ])
                             ->columns(2)
                             ->addActionLabel(__('escalated-filament::filament.resources.macro.add_action'))
@@ -152,13 +170,13 @@ class MacroResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_shared')
                     ->label(__('escalated-filament::filament.resources.macro.filter_shared')),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

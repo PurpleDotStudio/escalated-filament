@@ -6,10 +6,19 @@ use Escalated\Filament\EscalatedFilamentPlugin;
 use Escalated\Filament\Resources\DepartmentResource\Pages;
 use Escalated\Laravel\Escalated;
 use Escalated\Laravel\Models\Department;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class DepartmentResource extends Resource
@@ -33,17 +42,17 @@ class DepartmentResource extends Resource
         return __('escalated-filament::filament.resources.department.navigation_label');
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $form): Schema
     {
         return $form
             ->schema([
-                Forms\Components\Section::make()
+                Section::make()
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(fn (Forms\Set $set, ?string $state) => $set('slug', \Illuminate\Support\Str::slug($state ?? ''))),
+                            ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', \Illuminate\Support\Str::slug($state ?? ''))),
 
                         Forms\Components\TextInput::make('slug')
                             ->required()
@@ -73,35 +82,35 @@ class DepartmentResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('slug')
+                TextColumn::make('slug')
                     ->searchable()
                     ->sortable()
                     ->color('gray'),
 
-                Tables\Columns\TextColumn::make('description')
+                TextColumn::make('description')
                     ->limit(50)
                     ->toggleable(),
 
-                Tables\Columns\IconColumn::make('is_active')
+                IconColumn::make('is_active')
                     ->label(__('escalated-filament::filament.resources.department.column_active'))
                     ->boolean()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('agents_count')
+                TextColumn::make('agents_count')
                     ->label(__('escalated-filament::filament.resources.department.column_agents'))
                     ->counts('agents')
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('tickets_count')
+                TextColumn::make('tickets_count')
                     ->label(__('escalated-filament::filament.resources.department.column_tickets'))
                     ->counts('tickets')
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('created_at')
+                TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -110,13 +119,14 @@ class DepartmentResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('escalated-filament::filament.resources.department.filter_active')),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

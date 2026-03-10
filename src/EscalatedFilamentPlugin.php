@@ -11,8 +11,8 @@ use Escalated\Filament\Resources\DepartmentResource;
 use Escalated\Filament\Resources\EscalationRuleResource;
 use Escalated\Filament\Resources\MacroResource;
 use Escalated\Filament\Resources\SlaPolicyResource;
-use Escalated\Filament\Resources\TagResource;
-use Escalated\Filament\Resources\TicketResource;
+use Escalated\Filament\Resources\TagResource\TagResource;
+use Escalated\Filament\Resources\TicketResource\TicketResource;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 

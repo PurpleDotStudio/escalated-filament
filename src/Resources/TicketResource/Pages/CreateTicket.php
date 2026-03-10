@@ -2,7 +2,7 @@
 
 namespace Escalated\Filament\Resources\TicketResource\Pages;
 
-use Escalated\Filament\Resources\TicketResource;
+use Escalated\Filament\Resources\TicketResource\TicketResource;
 use Escalated\Laravel\Models\Ticket;
 use Filament\Resources\Pages\CreateRecord;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Escalated\Filament\Resources;
+namespace Escalated\Filament\Resources\TicketResource;
 
 use Escalated\Filament\EscalatedFilamentPlugin;
 use Escalated\Filament\Resources\TicketResource\Pages;

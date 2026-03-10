@@ -1,6 +1,6 @@
 <?php
 
-namespace Escalated\Filament\Resources;
+namespace Escalated\Filament\Resources\TagResource;
 
 use Escalated\Filament\EscalatedFilamentPlugin;
 use Escalated\Filament\Resources\TagResource\Pages;
@@ -15,7 +15,7 @@ class TagResource extends Resource
 {
     protected static ?string $model = Tag::class;
 
-    protected static ?int $navigationSort = 11;
+    protected static ?int $navigationSort = 14;
 
     public static function getNavigationIcon(): ?string
     {

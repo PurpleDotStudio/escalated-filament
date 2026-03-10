@@ -2,7 +2,7 @@
 
 namespace Escalated\Filament\Resources\TicketResource\Pages;
 
-use Escalated\Filament\Resources\TicketResource;
+use Escalated\Filament\Resources\TicketResource\TicketResource;
 use Escalated\Laravel\Enums\TicketPriority;
 use Escalated\Laravel\Enums\TicketStatus;
 use Escalated\Laravel\Escalated;
@@ -10,57 +10,63 @@ use Escalated\Laravel\Models\Macro;
 use Escalated\Laravel\Models\Ticket;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Infolists;
+use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Livewire;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class ViewTicket extends ViewRecord
 {
     protected static string $resource = TicketResource::class;
 
-    public function infolist(Infolist $infolist): Infolist
+    public function infolist(Schema $infolist): Schema
     {
         return $infolist
             ->schema([
-                Infolists\Components\Group::make([
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_ticket_info'))
+                Group::make([
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_ticket_info'))
                         ->schema([
-                            Infolists\Components\TextEntry::make('reference')
+                            TextEntry::make('reference')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_reference'))
                                 ->badge()
                                 ->color('primary')
                                 ->copyable(),
 
-                            Infolists\Components\TextEntry::make('subject')
+                            TextEntry::make('subject')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_subject'))
                                 ->columnSpanFull(),
 
-                            Infolists\Components\TextEntry::make('description')
+                            TextEntry::make('description')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_description'))
                                 ->html()
                                 ->columnSpanFull(),
 
-                            Infolists\Components\TextEntry::make('channel')
+                            TextEntry::make('channel')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_channel'))
                                 ->badge()
                                 ->color('gray'),
                         ])
                         ->columns(2),
 
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_conversation'))
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_conversation'))
                         ->schema([
-                            Infolists\Components\Livewire::make(
+                            Livewire::make(
                                 \Escalated\Filament\Livewire\TicketConversation::class,
                                 fn (Ticket $record) => ['ticketId' => $record->id]
                             )->columnSpanFull(),
                         ]),
                 ])->columnSpan(2),
 
-                Infolists\Components\Group::make([
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_details'))
+                Group::make([
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_details'))
                         ->schema([
-                            Infolists\Components\TextEntry::make('status')
+                            TextEntry::make('status')
                                 ->badge()
                                 ->color(fn (TicketStatus $state): string => match ($state) {
                                     TicketStatus::Open => 'info',
@@ -73,7 +79,7 @@ class ViewTicket extends ViewRecord
                                 })
                                 ->formatStateUsing(fn (TicketStatus $state) => $state->label()),
 
-                            Infolists\Components\TextEntry::make('priority')
+                            TextEntry::make('priority')
                                 ->badge()
                                 ->color(fn (TicketPriority $state): string => match ($state) {
                                     TicketPriority::Low => 'gray',
@@ -84,44 +90,44 @@ class ViewTicket extends ViewRecord
                                 })
                                 ->formatStateUsing(fn (TicketPriority $state) => $state->label()),
 
-                            Infolists\Components\TextEntry::make('department.name')
+                            TextEntry::make('department.name')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_department'))
                                 ->default(__('escalated-filament::filament.resources.ticket.default_none')),
 
-                            Infolists\Components\TextEntry::make('assignee.name')
+                            TextEntry::make('assignee.name')
                                 ->label(__('escalated-filament::filament.resources.ticket.column_assigned_to'))
                                 ->default(__('escalated-filament::filament.resources.ticket.default_unassigned'))
                                 ->color(fn (Ticket $record) => $record->assigned_to ? null : 'warning'),
 
-                            Infolists\Components\TextEntry::make('requester_name')
+                            TextEntry::make('requester_name')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_requester')),
 
-                            Infolists\Components\TextEntry::make('requester_email')
+                            TextEntry::make('requester_email')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_requester_email')),
                         ]),
 
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_sla'))
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_sla'))
                         ->schema([
-                            Infolists\Components\TextEntry::make('slaPolicy.name')
+                            TextEntry::make('slaPolicy.name')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_sla_policy'))
                                 ->default(__('escalated-filament::filament.resources.ticket.default_no_policy')),
 
-                            Infolists\Components\TextEntry::make('first_response_due_at')
+                            TextEntry::make('first_response_due_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_first_response_due'))
                                 ->dateTime()
                                 ->color(fn (Ticket $record) => $record->sla_first_response_breached ? 'danger' : null),
 
-                            Infolists\Components\TextEntry::make('first_response_at')
+                            TextEntry::make('first_response_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_first_response_at'))
                                 ->dateTime()
                                 ->placeholder(__('escalated-filament::filament.resources.ticket.placeholder_not_responded')),
 
-                            Infolists\Components\TextEntry::make('resolution_due_at')
+                            TextEntry::make('resolution_due_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_resolution_due'))
                                 ->dateTime()
                                 ->color(fn (Ticket $record) => $record->sla_resolution_breached ? 'danger' : null),
 
-                            Infolists\Components\IconEntry::make('sla_first_response_breached')
+                            IconEntry::make('sla_first_response_breached')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_response_breached'))
                                 ->boolean()
                                 ->trueIcon('heroicon-o-x-circle')
@@ -129,7 +135,7 @@ class ViewTicket extends ViewRecord
                                 ->trueColor('danger')
                                 ->falseColor('success'),
 
-                            Infolists\Components\IconEntry::make('sla_resolution_breached')
+                            IconEntry::make('sla_resolution_breached')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_resolution_breached'))
                                 ->boolean()
                                 ->trueIcon('heroicon-o-x-circle')
@@ -139,11 +145,11 @@ class ViewTicket extends ViewRecord
                         ])
                         ->collapsible(),
 
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_tags'))
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_tags'))
                         ->schema([
-                            Infolists\Components\RepeatableEntry::make('tags')
+                            RepeatableEntry::make('tags')
                                 ->schema([
-                                    Infolists\Components\TextEntry::make('name')
+                                    TextEntry::make('name')
                                         ->badge()
                                         ->color(fn ($record) => \Filament\Support\Colors\Color::hex($record->color ?? '#6B7280')),
                                 ])
@@ -152,31 +158,31 @@ class ViewTicket extends ViewRecord
                         ])
                         ->collapsible(),
 
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_satisfaction'))
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_satisfaction'))
                         ->schema([
-                            Infolists\Components\Livewire::make(
+                            Livewire::make(
                                 \Escalated\Filament\Livewire\SatisfactionRating::class,
                                 fn (Ticket $record) => ['ticketId' => $record->id]
                             )->columnSpanFull(),
                         ])
                         ->collapsible(),
 
-                    Infolists\Components\Section::make(__('escalated-filament::filament.resources.ticket.section_timestamps'))
+                    Section::make(__('escalated-filament::filament.resources.ticket.section_timestamps'))
                         ->schema([
-                            Infolists\Components\TextEntry::make('created_at')
+                            TextEntry::make('created_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_created'))
                                 ->dateTime(),
 
-                            Infolists\Components\TextEntry::make('updated_at')
+                            TextEntry::make('updated_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_updated'))
                                 ->dateTime(),
 
-                            Infolists\Components\TextEntry::make('resolved_at')
+                            TextEntry::make('resolved_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_resolved_at'))
                                 ->dateTime()
                                 ->placeholder(__('escalated-filament::filament.resources.ticket.placeholder_not_resolved')),
 
-                            Infolists\Components\TextEntry::make('closed_at')
+                            TextEntry::make('closed_at')
                                 ->label(__('escalated-filament::filament.resources.ticket.field_closed_at'))
                                 ->dateTime()
                                 ->placeholder(__('escalated-filament::filament.resources.ticket.placeholder_not_closed')),

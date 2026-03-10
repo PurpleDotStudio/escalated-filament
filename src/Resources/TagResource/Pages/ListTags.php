@@ -2,7 +2,7 @@
 
 namespace Escalated\Filament\Resources\TagResource\Pages;
 
-use Escalated\Filament\Resources\TagResource;
+use Escalated\Filament\Resources\TagResource\TagResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 

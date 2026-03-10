@@ -9,9 +9,18 @@ use Escalated\Laravel\Enums\TicketStatus;
 use Escalated\Laravel\Escalated;
 use Escalated\Laravel\Models\Department;
 use Escalated\Laravel\Models\EscalationRule;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 
@@ -31,11 +40,11 @@ class EscalationRuleResource extends Resource
         return app(EscalatedFilamentPlugin::class)->getNavigationGroup();
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $form): Schema
     {
         return $form
             ->schema([
-                Forms\Components\Section::make(__('escalated-filament::filament.resources.escalation_rule.section_rule_details'))
+                Section::make(__('escalated-filament::filament.resources.escalation_rule.section_rule_details'))
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->required()
@@ -60,7 +69,7 @@ class EscalationRuleResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make(__('escalated-filament::filament.resources.escalation_rule.section_conditions'))
+                Section::make(__('escalated-filament::filament.resources.escalation_rule.section_conditions'))
                     ->description(__('escalated-filament::filament.resources.escalation_rule.conditions_description'))
                     ->schema([
                         Forms\Components\Repeater::make('conditions')
@@ -79,7 +88,7 @@ class EscalationRuleResource extends Resource
                                     ->live(),
 
                                 Forms\Components\Select::make('value')
-                                    ->options(fn (Forms\Get $get) => match ($get('field')) {
+                                    ->options(fn (Get $get) => match ($get('field')) {
                                         'status' => collect(TicketStatus::cases())->mapWithKeys(
                                             fn (TicketStatus $s) => [$s->value => $s->label()]
                                         )->all(),
@@ -94,15 +103,15 @@ class EscalationRuleResource extends Resource
                                         'department_id' => Department::pluck('name', 'id')->all(),
                                         default => [],
                                     })
-                                    ->visible(fn (Forms\Get $get) => in_array($get('field'), ['status', 'priority', 'assigned', 'sla_breached', 'department_id']))
-                                    ->required(fn (Forms\Get $get) => in_array($get('field'), ['status', 'priority', 'assigned', 'sla_breached', 'department_id'])),
+                                    ->visible(fn (Get $get) => in_array($get('field'), ['status', 'priority', 'assigned', 'sla_breached', 'department_id']))
+                                    ->required(fn (Get $get) => in_array($get('field'), ['status', 'priority', 'assigned', 'sla_breached', 'department_id'])),
 
-                                Forms\Components\TextInput::make('value')
+                                TextInput::make('value')
                                     ->label(__('escalated-filament::filament.resources.escalation_rule.field_hours'))
                                     ->numeric()
                                     ->minValue(1)
-                                    ->visible(fn (Forms\Get $get) => in_array($get('field'), ['age_hours', 'no_response_hours']))
-                                    ->required(fn (Forms\Get $get) => in_array($get('field'), ['age_hours', 'no_response_hours'])),
+                                    ->visible(fn (Get $get) => in_array($get('field'), ['age_hours', 'no_response_hours']))
+                                    ->required(fn (Get $get) => in_array($get('field'), ['age_hours', 'no_response_hours'])),
                             ])
                             ->columns(3)
                             ->addActionLabel(__('escalated-filament::filament.resources.escalation_rule.add_condition'))
@@ -110,7 +119,7 @@ class EscalationRuleResource extends Resource
                             ->columnSpanFull(),
                     ]),
 
-                Forms\Components\Section::make(__('escalated-filament::filament.resources.escalation_rule.section_actions'))
+                Section::make(__('escalated-filament::filament.resources.escalation_rule.section_actions'))
                     ->description(__('escalated-filament::filament.resources.escalation_rule.actions_description'))
                     ->schema([
                         Forms\Components\Repeater::make('actions')
@@ -126,7 +135,7 @@ class EscalationRuleResource extends Resource
                                     ->live(),
 
                                 Forms\Components\Select::make('value')
-                                    ->options(fn (Forms\Get $get) => match ($get('type')) {
+                                    ->options(fn (Get $get) => match ($get('type')) {
                                         'change_priority' => collect(TicketPriority::cases())->mapWithKeys(
                                             fn (TicketPriority $p) => [$p->value => $p->label()]
                                         )->all(),
@@ -134,8 +143,8 @@ class EscalationRuleResource extends Resource
                                         'change_department' => Department::pluck('name', 'id')->all(),
                                         default => [],
                                     })
-                                    ->visible(fn (Forms\Get $get) => $get('type') !== 'escalate' && $get('type') !== null)
-                                    ->required(fn (Forms\Get $get) => $get('type') !== 'escalate' && $get('type') !== null),
+                                    ->visible(fn (Get $get) => $get('type') !== 'escalate' && $get('type') !== null)
+                                    ->required(fn (Get $get) => $get('type') !== 'escalate' && $get('type') !== null),
                             ])
                             ->columns(2)
                             ->addActionLabel(__('escalated-filament::filament.resources.escalation_rule.add_action'))
@@ -192,18 +201,18 @@ class EscalationRuleResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('escalated-filament::filament.resources.escalation_rule.filter_active')),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\Action::make('toggleActive')
+            ->recordActions([
+                EditAction::make(),
+                Action::make('toggleActive')
                     ->label(fn (EscalationRule $record) => $record->is_active ? __('escalated-filament::filament.resources.escalation_rule.toggle_deactivate') : __('escalated-filament::filament.resources.escalation_rule.toggle_activate'))
                     ->icon(fn (EscalationRule $record) => $record->is_active ? 'heroicon-o-pause' : 'heroicon-o-play')
                     ->color(fn (EscalationRule $record) => $record->is_active ? 'warning' : 'success')
                     ->action(fn (EscalationRule $record) => $record->update(['is_active' => ! $record->is_active])),
-                Tables\Actions\DeleteAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
